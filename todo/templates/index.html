@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Tasks</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f7f9fc;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 {
+            color: #333;
+        }
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .task-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+            background-color: #e0e0e0;
+        }
+        .toggle-btn {
+            background-color: #28a745;
+            color: white;
+            padding: 8px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .toggle-btn.undo {
+            background-color: #ffc107;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Welcome, {{ request.user.username }}</h1>
+        <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+    </header>
+
+    <h2>Create New Task</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Add Task</button>
+    </form>
+
+    <h2>Your Tasks</h2>
+    {% if tasks %}
+        {% for task in tasks %}
+            <div class="task-card {% if task.completed %}completed{% endif %}">
+                <div>
+                    <h3>{{ task.title }}</h3>
+                    <p>{{ task.discription }}</p>
+                    <p><strong>Due:</strong> {{ task.due_date }}</p>
+                    <p><strong>Priority:</strong> {{ task.priority|title }}</p>
+                    <p><strong>Status:</strong> {% if task.completed %}✅ Completed{% else %}⏳ Pending{% endif %}</p>
+                </div>
+                <div>
+                    {% if task.completed %}
+                        <a href="{% url 'toggle_task' task.id %}" class="toggle-btn undo">Undo</a>
+                    {% else %}
+                        <a href="{% url 'toggle_task' task.id %}" class="toggle-btn">Mark Done</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No tasks yet. Add one above!</p>
+    {% endif %}
+</body>
+</html>
